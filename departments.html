@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mehran University Departments</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+        }
+       
+        .container {
+            width: 90%;
+            margin: auto;
+            padding: 20px;
+        }
+        .dept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .dept-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .dept-box:hover {
+            background: #004b8d;
+            color: white;
+        }
+        .department-section {
+            background: white;
+            padding: 30px;
+            margin: 40px 0;
+            border-radius: 10px;
+            display: none;
+        }
+        .department-section h2 {
+            margin-top: 0;
+        }
+        .image-row {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .image-row img {
+            width: 33%;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">
+      <img src="Mehran-University-logo.png" alt="MUET Logo" />
+      <span>Mehran University of Engineering & Technology</span>
+    </div>
+    <nav class="nav-links">
+      <ul>
+        <li><a href="/index.html">home</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/departments.html">Departments</a></li>
+        <li><a href="#"><span class="search-icon">🔍</span> Search</a></li>
+      </ul>
+    </nav>
+  </header>
+  <hr>
+
+<div class="container">
+    <div class="dept-grid" id="deptGrid"></div>
+
+    <div id="sectionsContainer"></div>
+</div>
+
+<script>
+  const departments = [
+"Architecture Engineering",
+"Basic Sciences And Related Studies",
+"Bio-Medical Engineering",
+"Chemical Engineering",
+"City And Regional Planning",
+"Civil Engineering",
+"Computer Systems Engineering",
+"Electrical Engineering",
+"Electronics Engineering",
+"Industrial Engineering",
+"Mechanical Engineering",
+"Mechatronic Engineering",
+"Software Engineering",
+"Telecommunication Engineering",
+"Textile Engineering"
+];
+
+const descriptions = {
+"Architecture Engineering": "The Department of Architecture at MUET focuses on preparing students for professional practice in architecture, urban design, and building construction. The program emphasizes creative design, technical knowledge, and sustainability. Students learn about building planning, interior and exterior design, landscape architecture, and modern construction technologies. The department also encourages practical training through workshops, model making, and site visits. Graduates are trained to design functional, safe, and aesthetically pleasing structures while considering environmental and social impacts.",
+"Basic Sciences And Related Studies": "This department provides the fundamental scientific knowledge required for all engineering disciplines. It covers subjects like Mathematics, Physics, Chemistry, and Computer Fundamentals. The focus is on building strong analytical, problem-solving, and research skills. Students learn core concepts that support advanced engineering courses and practical applications in technology and innovation. The department also encourages laboratory work, experiments, and scientific exploration to strengthen conceptual understanding.",
+"Bio-Medical Engineering": "The Department of Bio-Medical Engineering combines engineering principles with medical and biological sciences to improve healthcare technology. Students learn to design and maintain medical devices, diagnostic equipment, imaging systems, and prosthetics. The program emphasizes practical training, research, and innovation in areas like biomechanics, bioinstrumentation, and rehabilitation engineering. Graduates are prepared to work in hospitals, research labs, and medical technology industries, contributing to improved patient care and medical solutions.",
+"Chemical Engineering": "The Department of Chemical Engineering focuses on the design, operation, and optimization of chemical processes. Students learn about chemical reactions, process engineering, petrochemical technology, and industrial production. The program emphasizes both theoretical knowledge and practical skills through laboratory experiments, process simulations, and industrial training. Graduates are prepared to work in industries like petrochemicals, pharmaceuticals, food, and energy, developing efficient and safe chemical processes.",
+"City And Regional Planning": "Focuses on sustainable city planning, land use, and urban development.",
+"Civil Engineering": "Covers structures, transportation, geotechnical, and water resource engineering.",
+"Computer Systems Engineering": "Related to hardware design, embedded systems, microprocessors, and networks.",
+"Electrical Engineering": "Deals with power systems, control systems, and electrical machinery.",
+"Electronics Engineering": "Involves electronic circuits, communication systems, and semiconductor devices.",
+"Industrial Engineering": "Focused on production, optimization, management, and industrial processes.",
+"Mechanical Engineering": "Covers thermodynamics, machines, manufacturing, and mechanical systems.",
+"Mechatronic Engineering": "Deals with robotics, automation, sensors, and intelligent systems.",
+"Software Engineering": "Focused on programming, software design, AI, databases, and project development.",
+"Telecommunication Engineering": "Involves wireless technology, networking, and digital communication.",
+"Textile Engineering": "Covers fiber technology, textile processing, and industrial fabric production."
+};
+const deptImages = {
+  "Architecture Engineering": ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRsMAqAOeiKvFcx_5M3xDkxFJX-Qd_v3W3qsHOV5jQdUwArvHDKRze-xokX3a3-1jbFEk&usqp=CAU", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNEqtFzv07aQrZXSE_GQmKWIOBv33tifVDKg&s", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS_CK9TOL8GjGmwu2m0dpv79Q365yxtwH23IYD03Gxat5yGx_4B6XZLXNHtji7lZ2iHdk&usqp=CAU"],
+"Basic Sciences And Related Studies": ["https://site.muet.edu.pk/sites/default/files/images/users/50/f6.jpeg", "https://site.muet.edu.pk/sites/default/files/images/users/50/f9.jpeg", "https://site.muet.edu.pk/sites/default/files/images/users/50/f1.jpeg"],
+"Bio-Medical Engineering": ["https://site.muet.edu.pk/sites/default/files/images/users/54/department%20photo%20for%20website.png", "https://pbs.twimg.com/media/EDTMEIhWkAUJ7yz.jpg", "https://media.istockphoto.com/id/943082146/photo/medical-students-practicing-for-keyhole-surgery.jpg?s=612x612&w=0&k=20&c=hMwk0ehbkZLbxurd2VDbxzh4rwI_hVVGHIilcMv0-f4="],
+"Chemical Engineering": ["https://ch.muet.edu.pk/wp-content/uploads/1.jpeg", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkdKojBG4D9RXzT4Y_kK6fgLz2UddxRWWYbA&s", "https://ch.muet.edu.pk/wp-content/uploads/7.jpeg"],
+"City And Regional Planning": ["images/city1.jpg", "images/city2.jpg", "images/city3.jpg"],
+  "Civil Engineering": ["images/civil1.jpg", "images/civil2.jpg", "images/civil3.jpg"],
+  "Computer Systems Engineering": ["images/cse1.jpg", "images/cse2.jpg", "images/cse3.jpg"],
+  "Electrical Engineering": ["images/electrical1.jpg", "images/electrical2.jpg", "images/electrical3.jpg"],
+  "Electronics Engineering": ["images/electronics1.jpg", "images/electronics2.jpg", "images/electronics3.jpg"],
+  "Industrial Engineering": ["images/industrial1.jpg", "images/industrial2.jpg", "images/industrial3.jpg"],
+  "Mechanical Engineering": ["images/mechanical1.jpg", "images/mechanical2.jpg", "images/mechanical3.jpg"],
+  "Mechatronic Engineering": ["images/mechatronic1.jpg", "images/mechatronic2.jpg", "images/mechatronic3.jpg"],
+  "Software Engineering": ["images/software1.jpg", "images/software2.jpg", "images/software3.jpg"],
+  "Telecommunication Engineering": ["images/telecom1.jpg", "images/telecom2.jpg", "images/telecom3.jpg"],
+  "Textile Engineering": ["images/textile1.jpg", "images/textile2.jpg", "images/textile3.jpg"]
+  };
+  
+  
+  const deptGrid = document.getElementById("deptGrid");
+  const sectionsContainer = document.getElementById("sectionsContainer");
+  
+  
+  departments.forEach((dept, index) => {
+  const div = document.createElement("div");
+  div.className = "dept-box";
+  div.innerText = dept;
+  div.onclick = () => openSection(index);
+  deptGrid.appendChild(div);
+  
+  
+  const section = document.createElement("div");
+  section.className = "department-section";
+  section.id = `section-${index}`;
+  section.innerHTML = `
+  <h2>${dept}</h2>
+  <div class="image-row">
+  <img src="${deptImages[dept][0]}" alt="Image 1">
+  <img src="${deptImages[dept][1]}" alt="Image 2">
+  <img src="${deptImages[dept][2]}" alt="Image 3">
+  </div>
+  <p>${descriptions[dept]}</p>
+  `;
+  sectionsContainer.appendChild(section);
+  });
+  
+  
+  function openSection(index) {
+  document.querySelectorAll('.department-section').forEach(sec => sec.style.display = 'none');
+  document.getElementById(`section-${index}`).style.display = 'block';
+  window.scrollTo({ top: document.getElementById(`section-${index}`).offsetTop - 20, behavior: 'smooth' });
+  }
+  </script>
+ <!-- Footer -->
+ <footer>
+  <div class="footer-container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="Mehran-University-logo.png" alt="MUET Logo" />
+        <h2>Mehran University of Engineering & Technology</h2>
+      </div>
+      <div class="footer-social">
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+      </div>
+    </div>
+
+    <div class="footer-links">
+      <div class="footer-column">
+        <h3>About</h3>
+        <ul>
+          <li><a href="#">Academics</a></li>
+          <li><a href="#">Admissions</a></li>
+          <li><a href="#">Research</a></li>
+          <li><a href="#">Students</a></li>
+          <li><a href="#">Outreach</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h3>Programs</h3>
+        <ul>
+          <li><a href="#">Undergraduate Programs</a></li>
+          <li><a href="#">Postgraduate Programs</a></li>
+          <li><a href="#">IT Training Programs</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h3>Research</h3>
+        <ul>
+          <li><a href="#">Interdisciplinary Research</a></li>
+          <li><a href="#">Research Journals</a></li>
+          <li><a href="#">International Conferences</a></li>
+          <li><a href="#">Research Centers</a></li>
+          <li><a href="#">Research Groups</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h3>Other Links</h3>
+        <ul>
+          <li><a href="#">Harassment Complaint</a></li>
+          <li><a href="#">MUET Khairpur Mir’s</a></li>
+          <li><a href="#">Financial Aid</a></li>
+          <li><a href="#">Tender Notices</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>Phone: +92 (22) 2772250-73</p>
+      <p>©2025 Mehran UET, Jamshoro, 76062, Sindh, Pakistan.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
